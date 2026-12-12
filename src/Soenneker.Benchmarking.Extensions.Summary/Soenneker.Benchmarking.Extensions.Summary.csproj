@@ -47,9 +47,9 @@
 
     <ItemGroup>
         <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
-        <PackageReference Include="TUnit.Core" Version="1.91.2" />
+        <PackageReference Include="TUnit.Core" Version="1.92.1" />
     </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Soenneker.Utils.File" Version="11.0.2380" />
+    <PackageReference Include="Soenneker.Utils.File" Version="11.0.2383" />
   </ItemGroup>
 </Project>
