@@ -50,6 +50,6 @@
         <PackageReference Include="TUnit.Core" Version="1.92.1" />
     </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Soenneker.Utils.File" Version="11.0.2383" />
+    <PackageReference Include="Soenneker.Utils.File" Version="11.0.2384" />
   </ItemGroup>
 </Project>
