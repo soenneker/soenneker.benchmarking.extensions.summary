@@ -1,3 +1,5 @@
+using System.Buffers;
+using System.Runtime.CompilerServices;
 using Soenneker.Utils.MemoryStream;
 using Microsoft.Extensions.Logging.Abstractions;
 using Soenneker.Utils.File.Abstract;
@@ -5,6 +7,8 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+
+[assembly: InternalsVisibleTo("Soenneker.Benchmarking.Extensions.Summary.Tests")]
 
 namespace Soenneker.Benchmarking.Extensions.Summary;
 
@@ -50,14 +54,30 @@ public static class SummaryExtension
 
         using var reader = new StreamReader(stream);
 
-        string content = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
+        await WriteLog(reader, context.Output.StandardOutput, cancellationToken).ConfigureAwait(false);
+    }
 
-        if (content.Length == 0)
+    internal static async ValueTask WriteLog(TextReader reader, TextWriter output, CancellationToken cancellationToken)
+    {
+        char[] buffer = ArrayPool<char>.Shared.Rent(8192);
+        try
         {
-            context.Output.WriteLine("(BenchmarkDotNet log file was empty.)");
-            return;
-        }
+            bool empty = true;
+            int read;
+            while ((read = await reader.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false)) != 0)
+            {
+                output.Write(buffer, 0, read);
+                empty = false;
+            }
 
-        context.Output.WriteLine(content);
+            if (empty)
+                output.WriteLine("(BenchmarkDotNet log file was empty.)");
+            else
+                output.WriteLine();
+        }
+        finally
+        {
+            ArrayPool<char>.Shared.Return(buffer, clearArray: true);
+        }
     }
 }
